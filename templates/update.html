@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Person - CRUD DASHBOARD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="dashboard-header">
+            <div>
+                <p class="eyebrow">SMART CRUD DASHBOARD</p>
+                <h1>Edit Person</h1>
+                <p class="subtext">Update the selected person details and save the changes.</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-wrapper">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="card glass-card form-card">
+            <div class="section-header">
+                <h2>Update Person</h2>
+                <p>Change the name or age and submit to update the record.</p>
+            </div>
+            <form action="{{ url_for('update_person', person_id=person['id']) }}" method="POST" class="dashboard-form">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" value="{{ person['name'] }}" required>
+
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" value="{{ person['age'] }}" min="0" required>
+
+                <button type="submit" class="button neon-button">Save Changes</button>
+                <a href="{{ url_for('index') }}" class="button secondary-button">Back to Dashboard</a>
+            </form>
+        </section>
+    </div>
+</body>
+</html>

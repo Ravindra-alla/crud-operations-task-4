@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD DASHBOARD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="dashboard-header">
+            <div>
+                <p class="eyebrow">SMART CRUD DASHBOARD</p>
+                <h1>CRUD DASHBOARD</h1>
+                <p class="subtext">Manage people data with modern UI, responsive design, and easy controls.</p>
+            </div>
+        </div>
+
+        <div class="cards-row">
+            <div class="stat-card">
+                <h3>Total People</h3>
+                <p>{{ total }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Adults</h3>
+                <p>{{ adults }}</p>
+            </div>
+            <div class="stat-card">
+                <h3>Minors</h3>
+                <p>{{ minors }}</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-wrapper">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content-grid">
+            <section class="card glass-card form-card">
+                <div class="section-header">
+                    <h2>Add Person</h2>
+                    <p>Insert a new name and age to save into the database.</p>
+                </div>
+                <form action="{{ url_for('add_person') }}" method="POST" class="dashboard-form">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter full name" required>
+
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" placeholder="Enter age" min="0" required>
+
+                    <button type="submit" class="button neon-button">Add Person</button>
+                </form>
+            </section>
+
+            <section class="card glass-card table-card">
+                <div class="section-header">
+                    <h2>Person Records</h2>
+                    <p>View, edit, or delete records from the dashboard table.</p>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if persons %}
+                                {% for person in persons %}
+                                    <tr>
+                                        <td>{{ person.id }}</td>
+                                        <td>{{ person.name }}</td>
+                                        <td>{{ person.age }}</td>
+                                        <td>
+                                            <span class="status-pill {{ 'adult' if person.category == 'Adult' else 'minor' }}">
+                                                {{ person.category }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('edit_person', person_id=person.id) }}" class="action-button edit">Edit</a>
+                                            <form action="{{ url_for('delete_person', person_id=person.id) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete this record?');">
+                                                <button type="submit" class="action-button delete">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="empty-row">No records found. Add a person to get started.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>
